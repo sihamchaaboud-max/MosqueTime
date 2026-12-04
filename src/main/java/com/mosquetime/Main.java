@@ -26,11 +26,9 @@ import com.mosquetime.service.MosqueeService;
 import com.mosquetime.service.RotationService;
 import com.mosquetime.util.Etat;
 import com.mosquetime.util.SonAdhan;
-import com.mosquetime.util.Style;
 import com.mosquetime.view.AdhanPanel;
 import com.mosquetime.view.AdminDashboard;
 import com.mosquetime.view.AttentePanel;
-import com.mosquetime.view.ContenuPanel;
 import com.mosquetime.view.MosqueePanel;
 import com.mosquetime.view.NormalPanel;
 import com.mosquetime.view.ParametrePanel;
@@ -69,9 +67,6 @@ public class Main {
     private final AttentePanel attentePanel = new AttentePanel();
     private final PrierePanel prierePanel = new PrierePanel();
 
-    private final ContenuPanel bandeauBas = new ContenuPanel();
-    private final JPanel zoneBas = new JPanel(new BorderLayout());
-
     private final SonAdhan sonAdhan = new SonAdhan();
     private RotationService rotation;
     private AdminDashboard admin;
@@ -93,15 +88,10 @@ public class Main {
         zoneEcrans.add(attentePanel, ATTENTE);
         zoneEcrans.add(prierePanel, PRIERE);
 
-        zoneBas.setBackground(Style.FOND);
-        zoneBas.add(bandeauBas, BorderLayout.CENTER);
-        zoneBas.setVisible(false);
-
         JFrame fenetre = new JFrame("MosqueTime");
         fenetre.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
         fenetre.setLayout(new BorderLayout());
         fenetre.add(zoneEcrans, BorderLayout.CENTER);
-        fenetre.add(zoneBas, BorderLayout.SOUTH);
         fenetre.setMinimumSize(new Dimension(900, 600));
         fenetre.setSize(1280, 760);
         fenetre.setLocationRelativeTo(null);
@@ -156,11 +146,13 @@ public class Main {
                 new InvocationRepository(),
                 v -> {
                     normalPanel.getContenuPanel().afficherVerset(v);
-                    bandeauBas.afficherVerset(v);
+                    adhanPanel.getContenuPanel().afficherVerset(v);
+                    attentePanel.getContenuPanel().afficherVerset(v);
                 },
                 i -> {
                     normalPanel.getContenuPanel().afficherInvocation(i);
-                    bandeauBas.afficherInvocation(i);
+                    adhanPanel.getContenuPanel().afficherInvocation(i);
+                    attentePanel.getContenuPanel().afficherInvocation(i);
                 });
 
         cartes.show(zoneEcrans, NORMAL);
@@ -189,46 +181,28 @@ public class Main {
         }
     }
 
-    private static String obtenirNomArabe(Priere priere) {
-    return switch (priere.getLibelle().toUpperCase()) {
-        case "FAJR" -> "الفجر";
-        case "DOHR" -> "الظهر";
-        case "ASR" -> "العصر";
-        case "MAGHRIB" -> "المغرب";
-        case "ICHA" -> "العشاء";
-        default -> priere.getLibelle();
-    };
-}
-
     private void surChangementEtat(Etat etat) {
         Priere priere = controller.getPriereCourante();
 
         switch (etat) {
             case NORMAL -> {
                 sonAdhan.arreter();
-                zoneBas.setVisible(false);
                 cartes.show(zoneEcrans, NORMAL);
             }
             case ADHAN -> {
-                String nomFr = priere.getLibelle();
-                String nomAr = obtenirNomArabe(priere);
-
-                adhanPanel.setPriere(nomFr, nomAr, heureDe(priere));
-
-                zoneBas.setVisible(true);
+                // Le nom s'affiche dans la langue choisie (traduit par AdhanPanel)
+                adhanPanel.setPriere(priere, heureDe(priere));
                 cartes.show(zoneEcrans, ADHAN);
                 sonAdhan.jouer(controller::terminerAdhan);
             }
             case ATTENTE -> {
                 sonAdhan.arreter();
-                attentePanel.setPriere(priere.getLibelle());
+                attentePanel.setPriere(priere);
                 attentePanel.setTempsRestant((int) controller.getSecondesRestantes());
-                zoneBas.setVisible(true);
                 cartes.show(zoneEcrans, ATTENTE);
             }
             case PRIERE -> {
                 sonAdhan.arreter();
-                zoneBas.setVisible(false);
                 cartes.show(zoneEcrans, PRIERE);
             }
         }
