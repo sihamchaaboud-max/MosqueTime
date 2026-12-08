@@ -9,17 +9,29 @@ import javax.sound.sampled.Clip;
 import javax.sound.sampled.LineEvent;
 import javax.swing.SwingUtilities;
 
+import com.mosquetime.service.SonService;
+
 /**
  * Lecture du son de l'adhan.
- * Le fichier doit être un WAV (PCM) placé dans src/main/resources/audio/adhan.wav
+ * Le son joué est celui du compte connecté (voir SonService), sinon celui livré avec
+ * l'application : src/main/resources/audio/adhan.wav. Les fichiers doivent être des WAV
  * (Java Sound ne lit pas le MP3 sans bibliothèque externe).
+ * Si le son choisi est illisible, le son par défaut est joué à la place.
  */
 public class SonAdhan {
 
-    private static final String FICHIER = "/audio/adhan.wav";
+    private final SonService sons;
 
     private Clip clip;
     private Runnable quandTermine;
+
+    public SonAdhan() {
+        this(new SonService());
+    }
+
+    public SonAdhan(SonService sons) {
+        this.sons = sons;
+    }
 
     /**
      * Joue l'adhan. Le Runnable est exécuté dans le thread Swing (EDT)
@@ -28,39 +40,60 @@ public class SonAdhan {
      * machine à états ADHAN -> ATTENTE.
      */
     public synchronized void jouer(Runnable quandTermine) {
+        jouerSon(sons.sonEffectif(), quandTermine);
+    }
+
+    // Écoute d'un son précis (aperçu dans les paramètres) : aucune action à la fin
+    public synchronized void jouerApercu(String nomSon) {
+        jouerSon(nomSon, null);
+    }
+
+    private void jouerSon(String nom, Runnable fin) {
 
         arreter();
+        this.quandTermine = fin;
 
-        this.quandTermine = quandTermine;
-
-        try (InputStream brut = SonAdhan.class.getResourceAsStream(FICHIER)) {
-
-            if (brut == null) {
-                throw new IllegalStateException("Fichier audio introuvable : " + FICHIER);
-            }
-
-            try (AudioInputStream audio =
-                         AudioSystem.getAudioInputStream(new BufferedInputStream(brut))) {
-
-                final Clip nouveau = AudioSystem.getClip();
-                clip = nouveau;
-
-                // Chaque clip écoute uniquement ses propres événements :
-                // un ancien clip arrêté ne peut pas déclencher la fin du nouveau
-                nouveau.addLineListener(event -> {
-                    if (event.getType() == LineEvent.Type.STOP) {
-                        finDeLecture(nouveau);
-                    }
-                });
-
-                nouveau.open(audio);
-                nouveau.start();
-            }
-
+        try {
+            demarrer(nom);
+            return;
         } catch (Exception e) {
-            System.err.println("SonAdhan : lecture impossible (" + e.getMessage() + ")");
+            System.err.println("SonAdhan : lecture impossible de " + nom + " (" + e.getMessage() + ")");
             fermerClip();
-            notifierFin();
+        }
+
+        // Repli : le son livré avec l'application
+        if (!SonService.SON_PAR_DEFAUT.equals(nom)) {
+            try {
+                demarrer(SonService.SON_PAR_DEFAUT);
+                return;
+            } catch (Exception e) {
+                System.err.println("SonAdhan : son par défaut illisible (" + e.getMessage() + ")");
+                fermerClip();
+            }
+        }
+
+        notifierFin();
+    }
+
+    private void demarrer(String nom) throws Exception {
+
+        try (InputStream brut = sons.ouvrir(nom);
+             AudioInputStream audio =
+                     AudioSystem.getAudioInputStream(new BufferedInputStream(brut))) {
+
+            final Clip nouveau = AudioSystem.getClip();
+            clip = nouveau;
+
+            // Chaque clip écoute uniquement ses propres événements :
+            // un ancien clip arrêté ne peut pas déclencher la fin du nouveau
+            nouveau.addLineListener(event -> {
+                if (event.getType() == LineEvent.Type.STOP) {
+                    finDeLecture(nouveau);
+                }
+            });
+
+            nouveau.open(audio);
+            nouveau.start();
         }
     }
 

@@ -23,12 +23,14 @@ import com.mosquetime.repository.InvocationRepository;
 import com.mosquetime.repository.VersetRepository;
 import com.mosquetime.service.HoraireService;
 import com.mosquetime.service.MosqueeService;
+import com.mosquetime.service.PreferencesService;
 import com.mosquetime.service.RotationService;
 import com.mosquetime.util.Etat;
 import com.mosquetime.util.SonAdhan;
 import com.mosquetime.view.AdhanPanel;
 import com.mosquetime.view.AdminDashboard;
 import com.mosquetime.view.AttentePanel;
+import com.mosquetime.view.BarreUtilisateur;
 import com.mosquetime.view.MosqueePanel;
 import com.mosquetime.view.NormalPanel;
 import com.mosquetime.view.ParametrePanel;
@@ -79,6 +81,7 @@ public class Main {
                 e.printStackTrace();
             }
             new Main().ouvrirFenetre();
+            PreferencesService.partage().demarrer();
         });
     }
 
@@ -156,6 +159,11 @@ public class Main {
                 });
 
         cartes.show(zoneEcrans, NORMAL);
+
+        // Icônes de compte et de menu (connexion / inscription)
+        BarreUtilisateur.installer(fenetre, normalPanel, mosqueeService,
+                normalPanel::actualiserNomMosquee, normalPanel::actualiserFond);
+
         fenetre.setVisible(true);
 
         controller.demarrer();

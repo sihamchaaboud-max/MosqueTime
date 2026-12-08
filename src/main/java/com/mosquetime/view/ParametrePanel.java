@@ -117,7 +117,9 @@ public class ParametrePanel extends JPanel {
         c.gridy = 5; c.insets = new Insets(0, 0, 12, 0); add(labelFond, c);
         c.gridy = 6; c.insets = new Insets(0, 0, 26, 0); add(selecteurFond, c);
         c.gridy = 7; c.insets = new Insets(0, 0, 22, 0); add(new ReglageAttentePanel(), c);
-        c.gridy = 8; c.insets = new Insets(0, 0, 0, 0); c.fill = GridBagConstraints.NONE;
+        c.gridy = 8; c.insets = new Insets(0, 0, 22, 0); add(new EspaceUtilisateurPanel(), c);
+        c.gridy = 9; c.insets = new Insets(0, 0, 0, 0); c.fill = GridBagConstraints.NONE;
+        
         add(boutonFermer, c);
 
         appliquerLangue();

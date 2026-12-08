@@ -4,3 +4,6 @@ target/
 *.iml
 .vscode/
 *.class
+
+src/main/resources/data/utilisateurs.json
+src/main/resources/data/preferences.json
