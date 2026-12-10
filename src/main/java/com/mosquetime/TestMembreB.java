@@ -295,6 +295,16 @@ public class TestMembreB {
         verifier(sons.sonsDisponibles().equals(List.of(SonService.SON_PAR_DEFAUT)),
                 "dossier vide : seul le son par défaut est proposé");
 
+        // Seul l'administrateur gère les sons
+        File essai = creerWav(temp.resolve("essai.wav"));
+        Session.deconnecter();
+        verifier(erreurDroits(() -> sons.ajouterSon(essai)), "visiteur : ajout de son refusé");
+        Session.connecter("simple", Role.UTILISATEUR);
+        verifier(erreurDroits(() -> sons.ajouterSon(essai)), "utilisateur : ajout de son refusé");
+        verifier(erreurDroits(() -> sons.definirSonDeLaMosquee("adhan.wav")), "utilisateur : choix du son de la mosquée refusé");
+        Session.deconnecter();
+        Session.connecter("chef", Role.ADMIN);
+
         File bon = creerWav(temp.resolve("matin.wav"));
         File bon2 = creerWav(temp.resolve("ancien.wav"));
         verifier("matin.wav".equals(sons.ajouterSon(bon)), "un vrai WAV est ajouté");
@@ -324,14 +334,38 @@ public class TestMembreB {
         }
         verifier(refuse, "un nom avec un chemin (../secret.wav) est refusé");
 
+        // Son de la mosquée : joué pour les visiteurs
+        sons.definirSonDeLaMosquee("ancien.wav");
+        verifier("ancien.wav".equals(sons.sonDeLaMosquee()), "l'admin choisit le son de la mosquée");
+        Session.deconnecter();
+        verifier("ancien.wav".equals(sons.sonEffectif()), "visiteur : son choisi pour la mosquée");
+        Session.connecter("chef", Role.ADMIN);
+        sons.supprimerSon("ancien.wav");
+        verifier("adhan.wav".equals(sons.sonDeLaMosquee()), "son de la mosquée supprimé : retour au son par défaut");
         Session.deconnecter();
         verifier("adhan.wav".equals(sons.sonEffectif()), "visiteur : son par défaut");
         prefs.enregistrerSon("ali", "matin.wav");
         Session.connecter("ali", Role.UTILISATEUR);
         verifier("matin.wav".equals(sons.sonEffectif()), "compte connecté : son qu'il a choisi");
+        Session.deconnecter();
+        Session.connecter("chef", Role.ADMIN);
         sons.supprimerSon("matin.wav");
+        Session.deconnecter();
+        Session.connecter("ali", Role.UTILISATEUR);
         verifier("adhan.wav".equals(sons.sonEffectif()), "son choisi supprimé : retour au son par défaut");
         Session.deconnecter();
+    }
+
+    // Vrai si l'action est refusée parce que l'utilisateur n'est pas administrateur
+    private static boolean erreurDroits(ThrowingRunnable action) {
+        try {
+            action.run();
+            return false;
+        } catch (IllegalStateException e) {
+            return "auth.erreur_droits".equals(e.getMessage());
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     // ---------- Textes ----------

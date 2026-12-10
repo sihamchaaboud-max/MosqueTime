@@ -3,6 +3,7 @@ package com.mosquetime.service;
 import com.mosquetime.model.ConfigIqama;
 import com.mosquetime.model.Priere;
 import com.mosquetime.repository.JsonManager;
+import com.mosquetime.util.Session;
 
 /**
  * Délai entre l'adhan et l'iqama, réglable pour chaque prière (iqama.json).
@@ -34,8 +35,11 @@ public class IqamaService {
         return getDelaiMinutes(priere) * 60;
     }
 
-    // Change le délai d'une prière et l'enregistre (utilisé par l'écran admin)
+    // Change le délai d'une prière et l'enregistre : réservé à l'administrateur connecté
     public void setDelaiMinutes(Priere priere, int minutes) {
+        if (configImposee == null && !Session.estAdmin()) {
+            throw new IllegalStateException("auth.erreur_droits");
+        }
         if (minutes < MINUTES_MIN || minutes > MINUTES_MAX) {
             throw new IllegalArgumentException(
                     "Le délai doit être entre " + MINUTES_MIN + " et " + MINUTES_MAX + " minutes");

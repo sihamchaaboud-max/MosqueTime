@@ -45,6 +45,7 @@ import com.mosquetime.view.BarreUtilisateur;
 import com.mosquetime.view.MosqueePanel;
 import com.mosquetime.view.NormalPanel;
 import com.mosquetime.view.ParametrePanel;
+import com.mosquetime.view.SonAdminPanel;
 import com.mosquetime.view.PrierePanel;
 
 /**
@@ -176,6 +177,9 @@ public class Main {
         // Icônes de compte et de menu (connexion / inscription)
         barre = BarreUtilisateur.installer(fenetre, normalPanel, mosqueeService,
                 normalPanel::actualiserNomMosquee, normalPanel::actualiserFond);
+        if (barre != null) {
+            barre.setActionAdministration(this::ouvrirAdmin);
+        }
 
         fenetre.setVisible(true);
 
@@ -207,6 +211,7 @@ public class Main {
         admin.ajouterOnglet("Mosquées",
                 new MosqueePanel(new MosqueeController(mosqueeService), normalPanel::setNomMosquee));
         admin.ajouterOnglet("Paramètres", new ParametrePanel());
+        admin.ajouterOnglet("Sons", new SonAdminPanel());
 
         // Versets, annonces et thèmes : un seul AdminService partagé par les trois onglets
         AdminService contenu = new AdminService();

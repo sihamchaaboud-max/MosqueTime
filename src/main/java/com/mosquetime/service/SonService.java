@@ -7,6 +7,7 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
@@ -31,6 +32,7 @@ public class SonService {
 
     private static final String RESSOURCE_DEFAUT = "/audio/adhan.wav";
     private static final long TAILLE_MAX = 50L * 1024 * 1024;     // 50 Mo
+    private static final String FICHIER_MOSQUEE = "mosquee.txt";   // nom du son choisi pour la mosquée
 
     private final Path dossier;
     private final PreferencesService preferences;     // null = préférences communes de l'application
@@ -68,14 +70,31 @@ public class SonService {
         return noms;
     }
 
-    // Le son à jouer pour l'adhan : le choix du compte connecté, sinon le son par défaut
+    // Le son à jouer pour l'adhan : le choix du compte connecté, sinon le son choisi par
+    // l'administrateur pour la mosquée (ou le son de l'application s'il n'en a pas choisi)
     public String sonEffectif() {
         if (!Session.estConnecte()) {
-            return SON_PAR_DEFAUT;
+            return sonDeLaMosquee();
         }
         PreferencesService source = (preferences != null) ? preferences : PreferencesService.partage();
         String choisi = source.sonDe(Session.getNom());
-        return (choisi != null && sonsDisponibles().contains(choisi)) ? choisi : SON_PAR_DEFAUT;
+        return (choisi != null && sonsDisponibles().contains(choisi)) ? choisi : sonDeLaMosquee();
+    }
+
+    // Le son choisi par l'administrateur pour la mosquée (visiteurs et comptes sans choix)
+    public String sonDeLaMosquee() {
+        Path fichier = dossier.resolve(FICHIER_MOSQUEE);
+        try {
+            if (Files.isRegularFile(fichier)) {
+                String nom = Files.readString(fichier, StandardCharsets.UTF_8).trim();
+                if (sonsDisponibles().contains(nom)) {
+                    return nom;
+                }
+            }
+        } catch (IOException e) {
+            System.err.println("Son de la mosquée illisible : " + e.getMessage());
+        }
+        return SON_PAR_DEFAUT;
     }
 
     // Ouvre le fichier du son (le nom est contrôlé : pas de chemin vers un autre dossier)
@@ -97,6 +116,7 @@ public class SonService {
 
     // Ajoute un son après avoir vérifié que c'est un vrai WAV que Java sait lire
     public String ajouterSon(File source) throws IOException {
+        exigerAdmin();
         String nom = source.getName();
 
         if (!estNomWav(nom)) {
@@ -118,6 +138,7 @@ public class SonService {
     }
 
     public void supprimerSon(String nom) throws IOException {
+        exigerAdmin();
         if (SON_PAR_DEFAUT.equals(nom)) {
             throw new IllegalArgumentException("son.erreur_defaut");
         }
@@ -127,7 +148,24 @@ public class SonService {
         Files.deleteIfExists(dossier.resolve(nom));
     }
 
+    // Choisit le son de l'adhan de la mosquée (joué pour les visiteurs et les comptes sans choix)
+    public void definirSonDeLaMosquee(String nom) throws IOException {
+        exigerAdmin();
+        if (nom == null || !sonsDisponibles().contains(nom)) {
+            throw new IllegalArgumentException("son.erreur_nom");
+        }
+        Files.createDirectories(dossier);
+        Files.writeString(dossier.resolve(FICHIER_MOSQUEE), nom, StandardCharsets.UTF_8);
+    }
+
     // ---------- Contrôles ----------
+
+    // Seul l'administrateur connecté peut ajouter, supprimer ou choisir un son
+    private static void exigerAdmin() {
+        if (!Session.estAdmin()) {
+            throw new IllegalStateException("auth.erreur_droits");
+        }
+    }
 
     static boolean estNomWav(String nom) {
         return nom != null && nom.toLowerCase().endsWith(".wav");

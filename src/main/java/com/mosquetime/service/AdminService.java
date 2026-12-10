@@ -9,6 +9,7 @@ import com.mosquetime.model.Verset;
 import com.mosquetime.repository.AnnonceRepository;
 import com.mosquetime.repository.ThemeRepository;
 import com.mosquetime.repository.VersetRepository;
+import com.mosquetime.util.Session;
 
 /**
  * Logique de l'administration : gérer les versets, les annonces et les thèmes.
@@ -61,6 +62,13 @@ public class AdminService {
         themeRepository.enregistrer();
     }
 
+    // Seul l'administrateur connecté peut ajouter, modifier ou supprimer un verset
+    private static void exigerAdmin() {
+        if (!Session.estAdmin()) {
+            throw new IllegalArgumentException("acces.refuse");
+        }
+    }
+
     // ---------- Versets ----------
 
     public List<Verset> getVersets() {
@@ -68,6 +76,7 @@ public class AdminService {
     }
 
     public void ajouterVerset(int themeId, String texteArabe, String reference) {
+        exigerAdmin();
         String texte = exiger(texteArabe);
         verifierTheme(themeId);
 
@@ -80,6 +89,7 @@ public class AdminService {
     }
 
     public void modifierVerset(int id, int themeId, String texteArabe, String reference) {
+        exigerAdmin();
         String texte = exiger(texteArabe);
         verifierTheme(themeId);
         Verset verset = trouverVerset(id);
@@ -91,6 +101,7 @@ public class AdminService {
     }
 
     public void supprimerVerset(int id) {
+        exigerAdmin();
         Verset verset = trouverVerset(id);
         versetRepository.getTous().remove(verset);
         versetRepository.enregistrer();

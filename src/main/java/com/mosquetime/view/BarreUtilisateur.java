@@ -64,6 +64,8 @@ public final class BarreUtilisateur {
     private final JPanel icones = new JPanel(new FlowLayout(FlowLayout.LEADING, 8, 0));
     private final Surcouche surcouche;
 
+    private Runnable actionAdministration;          // ouvre la fenêtre d'administration (peut être null)
+
     private volatile long derniereActivite = System.currentTimeMillis();
 
     // Le service des comptes (partagé avec l'administration)
@@ -136,6 +138,11 @@ public final class BarreUtilisateur {
         actualiser();
     }
 
+    // Branche l'ouverture de la fenêtre d'administration (versets, annonces, thèmes, comptes, sons)
+    public void setActionAdministration(Runnable action) {
+        this.actionAdministration = action;
+    }
+
     public JComponent getSurcouche() {
         return surcouche;
     }
@@ -166,6 +173,16 @@ public final class BarreUtilisateur {
         ajouter(menu, "menu.son", this::ouvrirSon);
         ajouter(menu, "menu.fond", this::ouvrirFond);
         ajouter(menu, "menu.mon_compte", this::ouvrirCompte);
+
+        // Réservé à l'administrateur : temps d'attente de l'iqama et sons de l'adhan
+        if (Session.estAdmin()) {
+            menu.addSeparator();
+            if (actionAdministration != null) {
+                ajouter(menu, "menu.administration", actionAdministration);
+            }
+            ajouter(menu, "menu.attente", this::ouvrirAttente);
+            ajouter(menu, "menu.sons_admin", this::ouvrirSonsAdmin);
+        }
 
         menu.addSeparator();
         ajouter(menu, "menu.deconnexion", auth::deconnecter);
@@ -216,6 +233,22 @@ public final class BarreUtilisateur {
 
     private void ouvrirSon() {
         Dialogues.ouvrir(surcouche, TextesUtilisateur.t("menu.son"), fermer -> new SonPanel());
+    }
+
+    private void ouvrirAttente() {
+        if (!Session.estAdmin()) {
+            return;
+        }
+        Dialogues.ouvrir(surcouche, TextesUtilisateur.t("menu.attente"),
+                fermer -> new ReglageAttentePanel());
+    }
+
+    private void ouvrirSonsAdmin() {
+        if (!Session.estAdmin()) {
+            return;
+        }
+        Dialogues.ouvrir(surcouche, TextesUtilisateur.t("menu.sons_admin"),
+                fermer -> new SonAdminPanel());
     }
 
     private void ouvrirFond() {
