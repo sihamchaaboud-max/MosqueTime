@@ -66,6 +66,11 @@ public final class BarreUtilisateur {
 
     private volatile long derniereActivite = System.currentTimeMillis();
 
+    // Le service des comptes (partagé avec l'administration)
+    public AuthService getAuth() {
+        return auth;
+    }
+
     // ---------- Installation ----------
 
     /** Ajoute les icônes à la fenêtre. Si les comptes sont illisibles, l'application reste utilisable sans eux. */

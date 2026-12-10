@@ -202,9 +202,9 @@ public class TestMembreB {
         // L'administrateur gère les AUTRES comptes
         auth.connecter("sara", "secret1");
         verifier(auth.lister().size() == 2, "l'administrateur voit les comptes");
-        auth.changerRole("ali", Role.ADMIN);
-        verifier(auth.lister().get(1).getRole() == Role.ADMIN, "l'administrateur promeut un autre compte");
-        auth.changerRole("ali", Role.UTILISATEUR);
+        verifier(erreurAuth(() -> auth.changerRole("ali", Role.ADMIN), "auth.erreur_un_seul_admin"),
+                "un seul administrateur : on ne peut pas en promouvoir un autre");
+        verifier(auth.lister().get(1).getRole() == Role.UTILISATEUR, "le second compte reste utilisateur");
         verifier(erreurAuth(() -> auth.changerRole("sara", Role.UTILISATEUR), "auth.erreur_soi"),
                 "même un administrateur ne change pas son propre rôle");
         verifier(erreurAuth(() -> auth.changerActif("sara", false), "auth.erreur_soi"),

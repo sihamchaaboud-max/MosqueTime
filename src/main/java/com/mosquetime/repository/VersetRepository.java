@@ -33,4 +33,9 @@ public class VersetRepository {
                 .filter(v -> v.getThemeId() == themeId)
                 .collect(Collectors.toList());
     }
+
+    // Écrit la liste actuelle dans le fichier data/versets.json
+    public void enregistrer() {
+        JsonManager.ecrire(FICHIER, versets);
+    }
 }

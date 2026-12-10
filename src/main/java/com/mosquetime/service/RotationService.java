@@ -52,6 +52,16 @@ public class RotationService {
         timerInvocation.start();
     }
 
+    // Relit les versets enregistrés (appelé quand l'administrateur les modifie)
+    public void recharger() {
+        versets.clear();
+        versets.addAll(new VersetRepository().getTous());
+        if (indexVerset >= versets.size()) {
+            indexVerset = 0;
+        }
+        afficherVersetActuel();
+    }
+
     public void arreter() {
         timerVerset.stop();
         timerInvocation.stop();

@@ -16,7 +16,6 @@ import javax.swing.JScrollPane;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingConstants;
 
-import com.mosquetime.model.Role;
 import com.mosquetime.model.Utilisateur;
 import com.mosquetime.service.AuthException;
 import com.mosquetime.service.AuthService;
@@ -26,8 +25,7 @@ import com.mosquetime.util.Style;
 import com.mosquetime.util.TextesUtilisateur;
 
 /**
- * Gestion des comptes, réservée à l'administrateur : changer le rôle d'un autre compte,
- * l'activer ou le désactiver. Le service refuse de modifier son propre compte.
+ * Gestion des comptes, réservée à l'administrateur (le seul) : activer ou désactiver un autre compte. Le service refuse de modifier son propre compte.
  */
 public class ComptesAdminPanel extends JPanel {
 
@@ -35,7 +33,6 @@ public class ComptesAdminPanel extends JPanel {
 
     private final DefaultListModel<Utilisateur> modele = new DefaultListModel<>();
     private final JList<Utilisateur> liste = new JList<>(modele);
-    private final BoutonArrondi boutonRole = new BoutonArrondi(" ");
     private final BoutonArrondi boutonActif = new BoutonArrondi(" ");
     private final JLabel statut = new JLabel(" ", SwingConstants.CENTER);
 
@@ -77,22 +74,16 @@ public class ComptesAdminPanel extends JPanel {
         defilement.setPreferredSize(new Dimension(520, 230));
         defilement.setBorder(BorderFactory.createLineBorder(new java.awt.Color(255, 255, 255, 60)));
 
-        boutonRole.addActionListener(e -> {
-            boutonRole.setSelected(false);
-            changerRole();
-        });
         boutonActif.addActionListener(e -> {
             boutonActif.setSelected(false);
             changerActif();
         });
-        boutonRole.setPreferredSize(new Dimension(250, 44));
         boutonActif.setPreferredSize(new Dimension(200, 44));
 
         statut.setFont(Style.PETIT);
 
         JPanel boutons = new JPanel(new FlowLayout(FlowLayout.CENTER, 12, 0));
         boutons.setOpaque(false);
-        boutons.add(boutonRole);
         boutons.add(boutonActif);
 
         JPanel bas = new JPanel(new GridLayout(2, 1, 0, 8));
@@ -130,26 +121,9 @@ public class ComptesAdminPanel extends JPanel {
     private void majBoutons() {
         Utilisateur u = liste.getSelectedValue();
         boolean autre = u != null && !u.getLogin().equalsIgnoreCase(Session.getNom());
-        boutonRole.setEnabled(autre);
         boutonActif.setEnabled(autre);
-        boutonRole.setText(TextesUtilisateur.t(u != null && u.getRole() == Role.ADMIN
-                ? "comptes.passer_utilisateur" : "comptes.passer_admin"));
         boutonActif.setText(TextesUtilisateur.t(u != null && !u.isActif()
                 ? "comptes.activer" : "comptes.desactiver"));
-    }
-
-    private void changerRole() {
-        Utilisateur u = liste.getSelectedValue();
-        if (u == null) {
-            return;
-        }
-        try {
-            auth.changerRole(u.getLogin(), u.getRole() == Role.ADMIN ? Role.UTILISATEUR : Role.ADMIN);
-            statut.setText(" ");
-        } catch (AuthException e) {
-            erreur(e);
-        }
-        recharger(u.getLogin());
     }
 
     private void changerActif() {

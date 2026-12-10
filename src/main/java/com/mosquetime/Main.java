@@ -8,8 +8,10 @@ import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.time.format.DateTimeFormatter;
 
+import javax.swing.BorderFactory;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
@@ -21,14 +23,23 @@ import com.mosquetime.controller.MosqueeController;
 import com.mosquetime.model.Priere;
 import com.mosquetime.repository.InvocationRepository;
 import com.mosquetime.repository.VersetRepository;
+import com.mosquetime.service.AdminService;
+import com.mosquetime.service.AuthService;
 import com.mosquetime.service.HoraireService;
 import com.mosquetime.service.MosqueeService;
 import com.mosquetime.service.PreferencesService;
 import com.mosquetime.service.RotationService;
 import com.mosquetime.util.Etat;
+import com.mosquetime.util.Session;
+import com.mosquetime.util.Style;
 import com.mosquetime.util.SonAdhan;
 import com.mosquetime.view.AdhanPanel;
 import com.mosquetime.view.AdminDashboard;
+import com.mosquetime.view.AnnoncesPanel;
+import com.mosquetime.view.ComptesAdminPanel;
+import com.mosquetime.view.TextesAdmin;
+import com.mosquetime.view.ThemesPanel;
+import com.mosquetime.view.VersetsPanel;
 import com.mosquetime.view.AttentePanel;
 import com.mosquetime.view.BarreUtilisateur;
 import com.mosquetime.view.MosqueePanel;
@@ -72,6 +83,8 @@ public class Main {
     private final SonAdhan sonAdhan = new SonAdhan();
     private RotationService rotation;
     private AdminDashboard admin;
+    private BarreUtilisateur barre;               // porte le service des comptes (peut être null)
+    private boolean ecouteurAdminPose = false;
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
@@ -119,7 +132,7 @@ public class Main {
                 KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0),
                 JComponent.WHEN_IN_FOCUSED_WINDOW);
 
-        // F9 : administration (mosquées et paramètres)
+        // F9 : administration, réservée à l'administrateur connecté
         fenetre.getRootPane().registerKeyboardAction(
                 e -> ouvrirAdmin(),
                 KeyStroke.getKeyStroke(KeyEvent.VK_F9, 0),
@@ -161,7 +174,7 @@ public class Main {
         cartes.show(zoneEcrans, NORMAL);
 
         // Icônes de compte et de menu (connexion / inscription)
-        BarreUtilisateur.installer(fenetre, normalPanel, mosqueeService,
+        barre = BarreUtilisateur.installer(fenetre, normalPanel, mosqueeService,
                 normalPanel::actualiserNomMosquee, normalPanel::actualiserFond);
 
         fenetre.setVisible(true);
@@ -171,6 +184,21 @@ public class Main {
     }
 
     private void ouvrirAdmin() {
+        // Seul l'administrateur (le premier compte créé), connecté, ouvre l'administration
+        if (!Session.estAdmin()) {
+            JOptionPane.showMessageDialog(null, TextesAdmin.t("acces.refuse"),
+                    "MosqueTime", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        if (!ecouteurAdminPose) {
+            ecouteurAdminPose = true;
+            // Si l'administrateur se déconnecte, la fenêtre d'administration se ferme
+            Session.ajouterEcouteur(() -> SwingUtilities.invokeLater(() -> {
+                if (!Session.estAdmin() && admin != null) {
+                    admin.dispose();
+                }
+            }));
+        }
         if (admin != null && admin.isDisplayable()) {
             admin.toFront();
             return;
@@ -179,6 +207,23 @@ public class Main {
         admin.ajouterOnglet("Mosquées",
                 new MosqueePanel(new MosqueeController(mosqueeService), normalPanel::setNomMosquee));
         admin.ajouterOnglet("Paramètres", new ParametrePanel());
+
+        // Versets, annonces et thèmes : un seul AdminService partagé par les trois onglets
+        AdminService contenu = new AdminService();
+        VersetsPanel versets = new VersetsPanel(contenu, rotation::recharger);
+        admin.ajouterOnglet(TextesAdmin.t("onglet.versets"), versets);
+        admin.ajouterOnglet(TextesAdmin.t("onglet.annonces"), new AnnoncesPanel(contenu));
+        admin.ajouterOnglet(TextesAdmin.t("onglet.themes"), new ThemesPanel(contenu, versets::recharger));
+
+        // Comptes : activer ou désactiver les autres comptes (même service que la barre de connexion)
+        if (barre != null) {
+            AuthService auth = barre.getAuth();
+            JPanel zoneComptes = new JPanel(new BorderLayout());
+            zoneComptes.setBackground(Style.FOND);
+            zoneComptes.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+            zoneComptes.add(new ComptesAdminPanel(auth), BorderLayout.CENTER);
+            admin.ajouterOnglet(TextesAdmin.t("onglet.comptes"), zoneComptes);
+        }
         admin.setVisible(true);
     }
 

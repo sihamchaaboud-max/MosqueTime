@@ -160,13 +160,17 @@ public class AuthService {
         return copie;
     }
 
-    /** Change le rôle d'un AUTRE compte. Personne ne peut changer son propre rôle. */
+    /** Change le rôle d'un AUTRE compte (jamais vers ADMIN : il n'y a qu'un administrateur). */
     public synchronized void changerRole(String login, Role nouveauRole) {
         exigerAdmin();
         if (nouveauRole == null || nouveauRole == Role.VISITEUR) {
             throw new AuthException("auth.erreur_droits");
         }
         Utilisateur cible = cibleAutreQueSoi(login);
+        // Un seul administrateur : le premier compte créé. On n'en promeut pas un autre.
+        if (nouveauRole == Role.ADMIN) {
+            throw new AuthException("auth.erreur_un_seul_admin");
+        }
         cible.setRole(nouveauRole);
         sauvegarder();
     }
