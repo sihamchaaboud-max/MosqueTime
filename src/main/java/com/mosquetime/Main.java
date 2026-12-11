@@ -44,7 +44,6 @@ import com.mosquetime.view.AttentePanel;
 import com.mosquetime.view.BarreUtilisateur;
 import com.mosquetime.view.MosqueePanel;
 import com.mosquetime.view.NormalPanel;
-import com.mosquetime.view.ParametrePanel;
 import com.mosquetime.view.ReglageAttentePanel;
 import com.mosquetime.view.SonAdminPanel;
 import com.mosquetime.view.PrierePanel;
@@ -211,7 +210,6 @@ public class Main {
         admin = new AdminDashboard();
         admin.ajouterOnglet("Mosquées",
                 new MosqueePanel(new MosqueeController(mosqueeService), normalPanel::setNomMosquee));
-        admin.ajouterOnglet("Paramètres", new ParametrePanel());
 
         // Temps d'attente de l'iqama : réservé à l'administrateur (cette fenêtre l'est déjà)
         JPanel zoneIqama = new JPanel(new BorderLayout());

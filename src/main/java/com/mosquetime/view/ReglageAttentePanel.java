@@ -30,8 +30,8 @@ import com.mosquetime.util.Style;
  *
  * Chaque changement est enregistré tout de suite dans iqama.json et pris en compte
  * à la prochaine prière, sans redémarrer l'application.
- * Ses textes sont dans ce fichier (français, anglais, arabe) : il se branche dans
- * ParametrePanel sans rien ajouter à Traductions.java.
+ * Ses textes sont dans ce fichier (français, anglais, arabe) : il se branche
+ * dans l'administration sans rien ajouter à Traductions.java.
  */
 public class ReglageAttentePanel extends JPanel {
 
