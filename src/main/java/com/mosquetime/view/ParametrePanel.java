@@ -1,6 +1,5 @@
 package com.mosquetime.view;
 
-import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
@@ -18,18 +17,18 @@ import javax.swing.ButtonGroup;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
-import javax.swing.SwingUtilities;
 
 import com.mosquetime.model.Langue;
 import com.mosquetime.model.Mosquee;
 import com.mosquetime.service.MosqueeService;
 import com.mosquetime.util.I18n;
-import com.mosquetime.util.Session;
 import com.mosquetime.util.Style;
 
 /**
- * Paramètres de l'utilisateur : langue (français, arabe, anglais),
- * mosquée affichée à l'écran et arrière-plan.
+ * Paramètres communs, IDENTIQUES pour le visiteur, l'utilisateur connecté et l'administrateur :
+ * langue (français, arabe, anglais), mosquée affichée à l'écran et arrière-plan.
+ * Les fonctions propres à un rôle (son, versets, iqama, administration) sont dans le menu
+ * de BarreUtilisateur, pas ici.
  *
  * La mosquée se CHOISIT dans la liste des mosquées déjà enregistrées
  * (mosquees.json) : l'utilisateur ne tape aucun nom. Le nom affiché suit la
@@ -119,20 +118,7 @@ public class ParametrePanel extends JPanel {
 
         c.gridy = 5; c.insets = new Insets(0, 0, 12, 0); add(labelFond, c);
         c.gridy = 6; c.insets = new Insets(0, 0, 26, 0); add(selecteurFond, c);
-        // Temps d'attente de l'iqama : visible seulement pour l'administrateur connecté
-        JPanel zoneIqama = new JPanel(new BorderLayout());
-        zoneIqama.setOpaque(false);
-        zoneIqama.add(new ReglageAttentePanel(), BorderLayout.CENTER);
-        zoneIqama.setVisible(Session.estAdmin());
-        Session.ajouterEcouteur(() -> SwingUtilities.invokeLater(() -> {
-            zoneIqama.setVisible(Session.estAdmin());
-            revalidate();
-            repaint();
-        }));
-        c.gridy = 7; c.insets = new Insets(0, 0, 22, 0); add(zoneIqama, c);
-        c.gridy = 8; c.insets = new Insets(0, 0, 22, 0); add(new EspaceUtilisateurPanel(), c);
-        c.gridy = 9; c.insets = new Insets(0, 0, 0, 0); c.fill = GridBagConstraints.NONE;
-        
+        c.gridy = 7; c.insets = new Insets(0, 0, 0, 0); c.fill = GridBagConstraints.NONE;
         add(boutonFermer, c);
 
         appliquerLangue();
