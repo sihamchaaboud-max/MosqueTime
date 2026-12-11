@@ -380,7 +380,7 @@ public final class BarreUtilisateur {
 
         private void majSelection() {
             titre.setText(TextesUtilisateur.t("langue.titre"));
-            for (java.util.Map.Entry<Langue, BoutonArrondi> e : boutons.entrySet()) {
+            for (java.util.git status.Entry<Langue, BoutonArrondi> e : boutons.entrySet()) {
                 e.getValue().setSelected(e.getKey() == I18n.getLangue());
             }
         }
