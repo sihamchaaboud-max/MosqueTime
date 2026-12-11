@@ -41,7 +41,6 @@ public class NormalPanel extends JPanel {
     private final JLabel labelDateHijri = new JLabel("", SwingConstants.CENTER);
     private final JLabel labelHeure = new JLabel("", SwingConstants.CENTER);
     private final JLabel labelProchaine = new JLabel("", SwingConstants.CENTER);
-    private final BoutonParametres boutonParametres = new BoutonParametres();
 
     // Une carte élégante et interactive par prière
     private final Map<Priere, CartePriere> cartesPrieres = new EnumMap<>(Priere.class);
@@ -102,22 +101,7 @@ public class NormalPanel extends JPanel {
         haut.add(labelMosquee, BorderLayout.NORTH);
         haut.add(dates, BorderLayout.CENTER);
 
-        // Bouton « Paramètres » (roue dentée) : à droite, ou à gauche en arabe.
-        // Un espace de même taille de l'autre côté garde le titre bien centré.
-        boutonParametres.addActionListener(e -> ouvrirParametres());
-
-        JPanel boutonZone = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
-        boutonZone.setOpaque(false);
-        boutonZone.add(boutonParametres);
-
-        JPanel entete = new JPanel(new BorderLayout());
-        entete.setOpaque(false);
-        entete.add(haut, BorderLayout.CENTER);
-        entete.add(boutonZone, BorderLayout.LINE_END);
-        entete.add(Box.createRigidArea(new Dimension(BoutonParametres.TAILLE + 8, 1)),
-                BorderLayout.LINE_START);
-
-        add(entete, BorderLayout.NORTH);
+        add(haut, BorderLayout.NORTH);
         add(construireCentre(), BorderLayout.CENTER);
         add(construireTableau(), BorderLayout.SOUTH);
 
@@ -138,7 +122,7 @@ public class NormalPanel extends JPanel {
         labelMosquee.setText(nomAffiche());
     }
 
-    // Appelé par les paramètres quand le nom de la mosquée vient d'être modifié
+    // Appelé quand le nom de la mosquée vient d'être modifié (menu du profil)
     public void actualiserNomMosquee() {
         labelMosquee.setText(nomAffiche());
     }
@@ -200,31 +184,9 @@ public class NormalPanel extends JPanel {
         // Les versets et invocations sont en arabe : toujours de droite à gauche
         contenuPanel.applyComponentOrientation(ComponentOrientation.RIGHT_TO_LEFT);
 
-        boutonParametres.setToolTipText(I18n.t("parametres.titre"));
         rafraichir();
         revalidate();
         repaint();
-    }
-
-    private void ouvrirParametres() {
-        Window fenetre = SwingUtilities.getWindowAncestor(this);
-        JDialog boite = new JDialog(fenetre, I18n.t("parametres.titre"),
-                Dialog.ModalityType.APPLICATION_MODAL);
-        ParametrePanel panneau = new ParametrePanel(boite::dispose, mosqueeService,
-                this::actualiserNomMosquee);
-
-        // Défilement : la fenêtre reste utilisable même sur un petit écran
-        JScrollPane defilement = new JScrollPane(panneau);
-        defilement.setBorder(BorderFactory.createEmptyBorder());
-        defilement.getVerticalScrollBar().setUnitIncrement(16);
-        boite.setContentPane(defilement);
-        boite.pack();
-
-        Dimension ecran = Toolkit.getDefaultToolkit().getScreenSize();
-        boite.setSize(boite.getWidth() + 20, Math.min(boite.getHeight(), (int) (ecran.height * 0.85)));
-        boite.setMinimumSize(new Dimension(520, 280));
-        boite.setLocationRelativeTo(this);
-        boite.setVisible(true);
     }
 
     public void rafraichir() {

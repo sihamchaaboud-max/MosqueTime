@@ -18,11 +18,7 @@ final class Traductions {
 
     static {
         TEXTES.put(Langue.FR, Map.ofEntries(
-                entry("parametres.titre", "Paramètres"),
-                entry("parametres.langue", "Langue"),
-                entry("parametres.fermer", "Fermer"),
                 entry("parametres.fond", "Arrière-plan"),
-                entry("parametres.mosquee", "Mosquée affichée à l'écran"),
                 entry("parametres.fond_aucun", "Couleur unie"),
                 entry("parametres.fond_ajouter", "Ajouter une image…"),
                 entry("fond.mosqimg.jpg", "Mosquée"),
@@ -78,11 +74,7 @@ final class Traductions {
                 entry("mosquees.erreur_ecriture", "Enregistrement impossible")));
 
         TEXTES.put(Langue.EN, Map.ofEntries(
-                entry("parametres.titre", "Settings"),
-                entry("parametres.langue", "Language"),
-                entry("parametres.fermer", "Close"),
                 entry("parametres.fond", "Background"),
-                entry("parametres.mosquee", "Mosque shown on screen"),
                 entry("parametres.fond_aucun", "Plain color"),
                 entry("parametres.fond_ajouter", "Add an image…"),
                 entry("fond.mosqimg.jpg", "Mosque"),
@@ -138,11 +130,7 @@ final class Traductions {
                 entry("mosquees.erreur_ecriture", "Could not save")));
 
         TEXTES.put(Langue.AR, Map.ofEntries(
-                entry("parametres.titre", "الإعدادات"),
-                entry("parametres.langue", "اللغة"),
-                entry("parametres.fermer", "إغلاق"),
                 entry("parametres.fond", "الخلفية"),
-                entry("parametres.mosquee", "المسجد المعروض على الشاشة"),
                 entry("parametres.fond_aucun", "لون موحّد"),
                 entry("parametres.fond_ajouter", "إضافة صورة…"),
                 entry("fond.mosqimg.jpg", "المسجد"),
