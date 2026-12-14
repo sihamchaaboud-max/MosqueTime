@@ -32,8 +32,7 @@ import com.mosquetime.util.TextesUtilisateur;
 /**
  * Les mosquées enregistrées, avec leur nom dans la langue choisie (● = affichée à l'écran).
  * Tout compte connecté peut les consulter et modifier leurs noms (français, arabe, anglais),
- * comme dans l'administration ; seul l'administrateur peut choisir celle qui s'affiche
- * sur l'écran.
+ * comme dans l'administration, et choisir celle qui s'affiche sur l'écran.
  */
 public class MosqueesPanel extends JPanel {
 
@@ -94,7 +93,7 @@ public class MosqueesPanel extends JPanel {
             boutonAfficher.setSelected(false);
             afficherSelection();
         });
-        boutonAfficher.setVisible(Session.estAdmin());
+        boutonAfficher.setVisible(Session.estConnecte());
 
         // Choisir une mosquée remplit le formulaire avec ses noms
         liste.addListSelectionListener(e -> {
@@ -237,10 +236,10 @@ public class MosqueesPanel extends JPanel {
         return valeur == null ? "" : valeur;
     }
 
-    // Réservé à l'administrateur : le service refuse tout autre rôle
+    // Réservé aux comptes connectés (le visiteur ne peut rien modifier)
     private void afficherSelection() {
         Mosquee choisie = liste.getSelectedValue();
-        if (choisie == null || !Session.estAdmin()) {
+        if (choisie == null || !Session.estConnecte()) {
             return;
         }
         service.choisir(choisie.getNom());
