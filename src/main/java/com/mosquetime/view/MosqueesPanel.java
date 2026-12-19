@@ -24,8 +24,7 @@ import com.mosquetime.util.TextesUtilisateur;
 
 /**
  * Les mosquées enregistrées, avec leur nom dans la langue choisie (● = affichée à l'écran).
- * Tout compte connecté peut les consulter ; seul l'administrateur peut choisir celle qui
- * s'affiche sur l'écran.
+ * Tout compte connecté peut les consulter et choisir celle qui s'affiche sur l'écran.
  */
 public class MosqueesPanel extends JPanel {
 
@@ -37,7 +36,7 @@ public class MosqueesPanel extends JPanel {
     private final JLabel titre = new JLabel(" ", SwingConstants.CENTER);
     private final BoutonArrondi boutonAfficher = new BoutonArrondi(" ");
 
-    // apresChoix : appelé quand l'administrateur change la mosquée affichée (rafraîchit l'écran)
+    // apresChoix : appelé quand la mosquée affichée change (rafraîchit l'écran)
     public MosqueesPanel(MosqueeService service, Runnable apresChoix) {
         this.service = service;
         this.apresChoix = apresChoix;
@@ -76,7 +75,7 @@ public class MosqueesPanel extends JPanel {
             boutonAfficher.setSelected(false);
             afficherSelection();
         });
-        boutonAfficher.setVisible(Session.estAdmin());
+        boutonAfficher.setVisible(Session.estConnecte());
 
         JPanel bas = new JPanel(new FlowLayout(FlowLayout.CENTER));
         bas.setOpaque(false);
@@ -101,10 +100,10 @@ public class MosqueesPanel extends JPanel {
         service.getMosquees().forEach(modele::addElement);
     }
 
-    // Réservé à l'administrateur : le service refuse tout autre rôle
+    // Réservé aux comptes connectés (le visiteur ne peut rien modifier)
     private void afficherSelection() {
         Mosquee choisie = liste.getSelectedValue();
-        if (choisie == null || !Session.estAdmin()) {
+        if (choisie == null || !Session.estConnecte()) {
             return;
         }
         service.choisir(choisie.getNom());
