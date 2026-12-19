@@ -6,7 +6,9 @@ import com.mosquetime.model.Horaire;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.TreeMap;
 
 public class HoraireRepository {
 
@@ -44,5 +46,21 @@ public class HoraireRepository {
             liste.add(horaire);
         }
         JsonManager.ecrire(FICHIER, liste);
+    }
+
+    // Enregistre plusieurs jours d'un coup (un seul fichier écrit). Un jour déjà présent est remplacé.
+    public void enregistrerTous(List<Horaire> nouveaux) {
+        Map<LocalDate, Horaire> parDate = new TreeMap<>();
+        for (Horaire h : trouverTous()) {
+            if (h.getDate() != null) {
+                parDate.put(h.getDate(), h);
+            }
+        }
+        for (Horaire h : nouveaux) {
+            if (h.getDate() != null) {
+                parDate.put(h.getDate(), h);
+            }
+        }
+        JsonManager.ecrire(FICHIER, new ArrayList<>(parDate.values()));
     }
 }

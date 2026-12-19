@@ -97,6 +97,7 @@ public final class TextesUtilisateur {
                 entry("son.choisir_fichier", "Choisir un fichier WAV"),
                 entry("son.aucun_choix", "Choisissez d'abord un son dans la liste"),
                 entry("menu.sons_admin", "Gérer les sons"),
+                entry("menu.sync_horaires", "Synchroniser les horaires"),
                 entry("menu.administration", "Administration (versets, annonces…)"),
                 entry("langue.titre", "Langue")));
 
@@ -181,6 +182,7 @@ public final class TextesUtilisateur {
                 entry("son.choisir_fichier", "Choose a WAV file"),
                 entry("son.aucun_choix", "Select a sound in the list first"),
                 entry("menu.sons_admin", "Manage sounds"),
+                entry("menu.sync_horaires", "Sync prayer times"),
                 entry("menu.administration", "Administration (verses, announcements…)"),
                 entry("langue.titre", "Language")));
 
@@ -265,6 +267,7 @@ public final class TextesUtilisateur {
                 entry("son.choisir_fichier", "اختر ملف WAV"),
                 entry("son.aucun_choix", "اختر صوتا من القائمة أولا"),
                 entry("menu.sons_admin", "إدارة الأصوات"),
+                entry("menu.sync_horaires", "مزامنة أوقات الصلاة"),
                 entry("menu.administration", "الإدارة (الآيات، الإعلانات…)"),
                 entry("langue.titre", "اللغة")));
     }

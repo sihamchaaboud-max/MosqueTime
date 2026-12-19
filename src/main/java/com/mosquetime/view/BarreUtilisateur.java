@@ -182,6 +182,7 @@ public final class BarreUtilisateur {
             }
             ajouter(menu, "menu.attente", this::ouvrirAttente);
             ajouter(menu, "menu.sons_admin", this::ouvrirSonsAdmin);
+            ajouter(menu, "menu.sync_horaires", this::ouvrirSyncHoraires);
         }
 
         menu.addSeparator();
@@ -249,6 +250,14 @@ public final class BarreUtilisateur {
         }
         Dialogues.ouvrir(surcouche, TextesUtilisateur.t("menu.sons_admin"),
                 fermer -> new SonAdminPanel());
+    }
+
+    private void ouvrirSyncHoraires() {
+        if (!Session.estAdmin()) {
+            return;
+        }
+        Dialogues.ouvrir(surcouche, TextesUtilisateur.t("menu.sync_horaires"),
+                fermer -> new SynchroHorairesPanel(mosquees));
     }
 
     private void ouvrirFond() {
