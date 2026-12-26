@@ -16,6 +16,8 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
+import com.mosquetime.util.I18n;
+
 /**
  * Écran de prière (état PRIERE) : affiché pendant la prière, après l'iqama.
  * Il demande de ne pas utiliser le téléphone et de le mettre en silence.
@@ -27,11 +29,8 @@ public class PrierePanel extends JPanel {
     private static final Color OR = new Color(0xE8C766);
     private static final Color ROUGE = new Color(0xE5484D);
 
-    private static final String MESSAGE = "يُمنع استعمال الهاتف أثناء الصلاة";
-    private static final String CONSIGNE = "المرجو إغلاق الهاتف أو وضعه في الوضع الصامت";
-
-    private final JLabel message = new JLabel(MESSAGE, SwingConstants.CENTER);
-    private final JLabel consigne = new JLabel(CONSIGNE, SwingConstants.CENTER);
+    private final JLabel message = new JLabel("", SwingConstants.CENTER);
+    private final JLabel consigne = new JLabel("", SwingConstants.CENTER);
     private final IconeTelephone icone = new IconeTelephone();
 
     public PrierePanel() {
@@ -61,6 +60,14 @@ public class PrierePanel extends JPanel {
         c.fill = GridBagConstraints.HORIZONTAL;
         c.gridy = 1; add(message, c);
         c.gridy = 2; add(consigne, c);
+
+        actualiserTextes();
+        I18n.ajouterEcouteur(this::actualiserTextes);
+    }
+
+    private void actualiserTextes() {
+        message.setText(I18n.t("telephone.message"));
+        consigne.setText(I18n.t("telephone.consigne"));
     }
 
     @Override

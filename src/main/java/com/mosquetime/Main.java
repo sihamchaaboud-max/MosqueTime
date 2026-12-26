@@ -44,8 +44,6 @@ import com.mosquetime.view.AttentePanel;
 import com.mosquetime.view.BarreUtilisateur;
 import com.mosquetime.view.MosqueePanel;
 import com.mosquetime.view.NormalPanel;
-import com.mosquetime.view.ReglageAttentePanel;
-import com.mosquetime.view.SonAdminPanel;
 import com.mosquetime.view.PrierePanel;
 
 /**
@@ -139,21 +137,23 @@ public class Main {
                 KeyStroke.getKeyStroke(KeyEvent.VK_F9, 0),
                 JComponent.WHEN_IN_FOCUSED_WINDOW);
 
-        if (MODE_DEMO) {
-            fenetre.getRootPane().registerKeyboardAction(
-                    e -> {
-                        if (controller.getEtat() == Etat.NORMAL) {
-                            controller.declencherAdhan(Priere.DHUHR);
-                        }
-                    },
-                    KeyStroke.getKeyStroke(KeyEvent.VK_F2, 0),
-                    JComponent.WHEN_IN_FOCUSED_WINDOW);
+    if (MODE_DEMO) {
+    // Touche A : adhan
+         fenetre.getRootPane().registerKeyboardAction(
+            e -> {
+                if (controller.getEtat() == Etat.NORMAL) {
+                    controller.declencherAdhan(Priere.DHUHR);
+                }
+            },
+            KeyStroke.getKeyStroke(KeyEvent.VK_A, 0),
+            JComponent.WHEN_IN_FOCUSED_WINDOW);
 
-            fenetre.getRootPane().registerKeyboardAction(
-                    e -> controller.declencherPriere(),
-                    KeyStroke.getKeyStroke(KeyEvent.VK_F3, 0),
-                    JComponent.WHEN_IN_FOCUSED_WINDOW);
-        }
+    // Touche P : écran de prière
+    fenetre.getRootPane().registerKeyboardAction(
+            e -> controller.declencherPriere(),
+            KeyStroke.getKeyStroke(KeyEvent.VK_P, 0),
+            JComponent.WHEN_IN_FOCUSED_WINDOW);
+}
 
         controller.setSurMiseAJour(this::rafraichir);
         controller.setSurChangementEtat(this::surChangementEtat);
@@ -210,15 +210,6 @@ public class Main {
         admin = new AdminDashboard();
         admin.ajouterOnglet("Mosquées",
                 new MosqueePanel(new MosqueeController(mosqueeService), normalPanel::setNomMosquee));
-
-        // Temps d'attente de l'iqama : réservé à l'administrateur (cette fenêtre l'est déjà)
-        JPanel zoneIqama = new JPanel(new BorderLayout());
-        zoneIqama.setBackground(Style.FOND);
-        zoneIqama.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
-        zoneIqama.add(new ReglageAttentePanel(), BorderLayout.NORTH);
-        admin.ajouterOnglet("Iqama", zoneIqama);
-        admin.ajouterOnglet("Sons", new SonAdminPanel());
-
         // Versets, annonces et thèmes : un seul AdminService partagé par les trois onglets
         AdminService contenu = new AdminService();
         VersetsPanel versets = new VersetsPanel(contenu, rotation::recharger);

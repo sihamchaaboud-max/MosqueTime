@@ -1,12 +1,15 @@
 package com.mosquetime.view;
 
 import com.mosquetime.controller.EcranController;
+import com.mosquetime.model.Annonce;
 import com.mosquetime.model.Horaire;
 import com.mosquetime.model.Priere;
+import com.mosquetime.repository.AnnonceRepository;
 import com.mosquetime.service.HoraireService;
 import com.mosquetime.service.MosqueeService;
 import com.mosquetime.util.DateUtil;
 import com.mosquetime.util.I18n;
+import com.mosquetime.util.Session;
 import com.mosquetime.util.Style;
 
 import javax.swing.*;
@@ -19,6 +22,7 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -41,6 +45,10 @@ public class NormalPanel extends JPanel {
     private final JLabel labelDateHijri = new JLabel("", SwingConstants.CENTER);
     private final JLabel labelHeure = new JLabel("", SwingConstants.CENTER);
     private final JLabel labelProchaine = new JLabel("", SwingConstants.CENTER);
+
+    // Annonces de l'administrateur : visibles seulement par un compte connecté
+    private final JLabel labelAnnonce = new JLabel("", SwingConstants.CENTER);
+    private int indexAnnonce = 0;
 
     // Une carte élégante et interactive par prière
     private final Map<Priere, CartePriere> cartesPrieres = new EnumMap<>(Priere.class);
@@ -101,12 +109,39 @@ public class NormalPanel extends JPanel {
         haut.add(labelMosquee, BorderLayout.NORTH);
         haut.add(dates, BorderLayout.CENTER);
 
+        labelAnnonce.setFont(Style.MOYEN);
+        labelAnnonce.setForeground(Style.OR);
+        haut.add(labelAnnonce, BorderLayout.SOUTH);
+
         add(haut, BorderLayout.NORTH);
         add(construireCentre(), BorderLayout.CENTER);
         add(construireTableau(), BorderLayout.SOUTH);
 
         appliquerLangue();
         I18n.ajouterEcouteur(this::appliquerLangue);
+
+        // Annonces : mise à jour à la connexion / déconnexion, puis toutes les 5 secondes
+        afficherAnnonce();
+        Session.ajouterEcouteur(this::afficherAnnonce);
+        new Timer(5000, e -> {
+            indexAnnonce++;
+            afficherAnnonce();
+        }).start();
+    }
+
+    // Affiche une annonce à la fois ; rien pour un visiteur ou s'il n'y a pas d'annonce
+    private void afficherAnnonce() {
+        List<Annonce> annonces = Session.estConnecte()
+                ? new AnnonceRepository().getTous()
+                : List.of();
+
+        if (annonces.isEmpty()) {
+            labelAnnonce.setVisible(false);
+            return;
+        }
+        indexAnnonce = indexAnnonce % annonces.size();
+        labelAnnonce.setText(annonces.get(indexAnnonce).getTexte());
+        labelAnnonce.setVisible(true);
     }
 
     public ContenuPanel getContenuPanel() {

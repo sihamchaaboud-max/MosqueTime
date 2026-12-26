@@ -180,8 +180,8 @@ public final class BarreUtilisateur {
             if (actionAdministration != null) {
                 ajouter(menu, "menu.administration", actionAdministration);
             }
-            ajouter(menu, "menu.attente", this::ouvrirAttente);
-            ajouter(menu, "menu.sons_admin", this::ouvrirSonsAdmin);
+            ajouter(menu, "menu.attente", this::ouvrirAttente);      
+            ajouter(menu, "menu.sons_admin", this::ouvrirSonsAdmin); 
             ajouter(menu, "menu.sync_horaires", this::ouvrirSyncHoraires);
         }
 
